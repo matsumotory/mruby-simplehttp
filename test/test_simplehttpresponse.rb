@@ -82,3 +82,24 @@ end
 assert 'SimpleHttp::SimpleHttpResponse#each_name' do
   assert_nothing_raised { response.each_name { |n| n.inspect } }
 end
+
+assert 'SimpleHttp::SimpleHttpResponse, headers with the names of the parts of the response' do
+  res = SimpleHttp::SimpleHttpResponse.new("HTTP/1.0 200 OK\r\nCode: 500\r\nBody: x\r\nStatus: s\r\nHeader: h\r\n" +
+                                           "Code: 501\r\nX-Server: a\r\nX-Server: b\r\n\r\nok")
+  assert_equal [200, '200 OK', 'ok'], [res.code, res.status, res.body]
+  assert_equal [200, '200 OK', 'ok'], [res['code'], res['status'], res['body']]
+  assert_kind_of String, res.header
+  assert_equal ['500', '501'], res.headers['code']
+  assert_equal ['x', 's', 'h'], [res.headers['body'], res.headers['status'], res.headers['header']]
+  assert_equal ['a', 'b'], res['x-server']
+  assert_equal ['a', 'b'], res.headers['x-server']
+end
+
+assert 'SimpleHttp::SimpleHttpResponse, a response without a status line, and headers without a name' do
+  res = SimpleHttp::SimpleHttpResponse.new("\r\n\r\nok")
+  assert_equal [nil, nil, 'ok'], [res.code, res.status, res.body]
+
+  res = SimpleHttp::SimpleHttpResponse.new("HTTP/1.0 200 OK\r\n: \r\n: value\r\nX-Empty: \r\nX-Server: a\r\n\r\nok")
+  assert_equal [200, 'ok', 'a'], [res.code, res.body, res['x-server']]
+  assert_equal ['x-empty', 'x-server'], res.headers.keys.sort
+end
