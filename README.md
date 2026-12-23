@@ -22,6 +22,9 @@ end
 p SimpleHttp.new("http", "127.0.0.1", 80).request("GET", "/index.html", {'User-Agent' => "test-agent"})
 ```
 
+A CR, an LF or a NUL in the method, the path, or the name or the value of a
+header raises `ArgumentError`, and nothing is sent. The body can have any byte.
+
 # License
 under the MIT License:
 
